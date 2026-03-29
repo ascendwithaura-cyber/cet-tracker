@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CET Tracker</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f5f5f5;
+      padding: 20px;
+    }
+    h1 { text-align: center; }
+    .subject {
+      margin-top: 30px;
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+    }
+    .chapter {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px;
+      border-bottom: 1px solid #ddd;
+    }
+    button { padding: 5px 10px; cursor: pointer; }
+    .done { background: #4caf50; color: white; }
+    .progress { font-weight: bold; margin-bottom: 10px; }
+  </style>
+</head>
+
+<body>
+
+<h1>CET Study Tracker</h1>
+<div id="app"></div>
+
+<script>
+
+const data = {
+
+Physics: [
+  // Class 11
+  {name:"Units & Measurements", marks:1, class:11},
+  {name:"Motion in a Plane", marks:1.5, class:11},
+  {name:"Laws of Motion", marks:2.5, class:11},
+  {name:"Gravitation", marks:2, class:11},
+  {name:"Thermal Properties", marks:2, class:11},
+  {name:"Sound", marks:2, class:11},
+  {name:"Optics (Basic)", marks:1, class:11},
+  {name:"Electrostatics (Basic)", marks:1, class:11},
+  {name:"Semiconductors (Basic)", marks:1, class:11},
+
+  // Class 12
+  {name:"Rotational Dynamics", marks:3, class:12},
+  {name:"Fluids", marks:2.5, class:12},
+  {name:"Kinetic Theory", marks:2, class:12},
+  {name:"Thermodynamics", marks:2.5, class:12},
+  {name:"Oscillations", marks:3.5, class:12},
+  {name:"Waves", marks:3, class:12},
+  {name:"Wave Optics", marks:3, class:12},
+  {name:"Electrostatics", marks:3, class:12},
+  {name:"Current Electricity", marks:3, class:12},
+  {name:"Magnetic Fields", marks:3, class:12},
+  {name:"EMI", marks:2.5, class:12},
+  {name:"AC Circuits", marks:2.5, class:12},
+  {name:"Dual Nature", marks:2, class:12}
+],
+
+Chemistry: [
+  // Class 11
+  {name:"Basic Concepts", marks:1, class:11},
+  {name:"Structure of Atom", marks:1, class:11},
+  {name:"Chemical Bonding", marks:2, class:11},
+  {name:"Redox", marks:1, class:11},
+  {name:"States of Matter", marks:1, class:11},
+  {name:"Thermodynamics", marks:1.5, class:11},
+  {name:"Equilibrium", marks:2, class:11},
+  {name:"Hydrocarbons", marks:2, class:11},
+  {name:"Organic Basics", marks:1.5, class:11},
+
+  // Class 12
+  {name:"Solid State", marks:2, class:12},
+  {name:"Solutions", marks:2, class:12},
+  {name:"Ionic Equilibrium", marks:2, class:12},
+  {name:"Electrochemistry", marks:3, class:12},
+  {name:"Chemical Kinetics", marks:3, class:12},
+  {name:"Coordination Compounds", marks:3, class:12},
+  {name:"d & f Block", marks:2.5, class:12},
+  {name:"p Block", marks:3, class:12},
+  {name:"Haloalkanes", marks:2, class:12},
+  {name:"Alcohols", marks:2, class:12},
+  {name:"Aldehydes", marks:2, class:12},
+  {name:"Amines", marks:2, class:12},
+  {name:"Biomolecules", marks:1.5, class:12}
+],
+
+Maths: [
+  // Class 11
+  {name:"Trigonometry", marks:2, class:11},
+  {name:"Straight Lines", marks:1.5, class:11},
+  {name:"Circles", marks:1.5, class:11},
+  {name:"Limits", marks:1, class:11},
+  {name:"Quadratic Equations", marks:1.5, class:11},
+
+  // Class 12
+  {name:"Vectors", marks:4, class:12},
+  {name:"3D Geometry", marks:4, class:12},
+  {name:"Line & Plane", marks:3, class:12},
+  {name:"Matrices", marks:3, class:12},
+  {name:"Determinants", marks:3, class:12},
+  {name:"Probability", marks:4, class:12},
+  {name:"Integration", marks:4, class:12},
+  {name:"Differentiation", marks:3, class:12},
+  {name:"Application of Derivatives", marks:3, class:12}
+]
+
+};
+
+function getStatus(key) {
+  return localStorage.getItem(key) === "done";
+}
+
+function toggleStatus(key, btn) {
+  if (getStatus(key)) {
+    localStorage.removeItem(key);
+  } else {
+    localStorage.setItem(key, "done");
+  }
+  render();
+}
+
+function calculateProgress(subject) {
+  let total = data[subject].length;
+  let done = data[subject].filter((ch, i) =>
+    getStatus(subject + i)
+  ).length;
+  return Math.round((done / total) * 100);
+}
+
+function render() {
+  const app = document.getElementById("app");
+  app.innerHTML = "";
+
+  for (let subject in data) {
+    let div = document.createElement("div");
+    div.className = "subject";
+
+    let progress = calculateProgress(subject);
+
+    div.innerHTML += `<h2>${subject}</h2>`;
+    div.innerHTML += `<div class="progress">Progress: ${progress}%</div>`;
+
+    [11,12].forEach(cls => {
+      div.innerHTML += `<h3>Class ${cls}</h3>`;
+
+      data[subject].forEach((ch, i) => {
+        if (ch.class === cls) {
+          let key = subject + i;
+          let isDone = getStatus(key);
+
+          div.innerHTML += `
+            <div class="chapter">
+              <span>${ch.name} (${ch.marks}M)</span>
+              <button class="${isDone ? 'done' : ''}" onclick="toggleStatus('${key}')">
+                ${isDone ? 'Done ✓' : 'Mark Done'}
+              </button>
+            </div>
+          `;
+        }
+      });
+    });
+
+    app.appendChild(div);
+  }
+}
+
+render();
+
+</script>
+
+</body>
+</html>
